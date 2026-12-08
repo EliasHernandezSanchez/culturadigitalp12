@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Examen Interactivo de Análisis de Fenómenos Físicos - Relación de Columnas</title>
+  <title>Examen Interactivo de Cultura Digital I - Relación de Columnas</title>
   <!-- Carga de Tailwind CSS para un diseño moderno, ligero y responsivo -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -90,7 +90,7 @@
         <div class="w-14 h-14 bg-blue-100 text-blue-700 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl font-bold shadow-sm">
           🔒
         </div>
-        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Evaluación en Línea de Análisis de Fenómenos Físicos I</h2>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Evaluación en Línea de Cultura Digital I</h2>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Dispones de <strong>50 minutos</strong> continuos • Relación de Columnas</p>
       </div>
 
@@ -99,8 +99,8 @@
         <p class="font-bold mb-1">⚠️ Reglas estrictas (Celular y PC):</p>
         <ul class="list-disc list-inside space-y-1 text-rose-800">
           <li>Verifica y escribe tu matrícula institucional correctamente.</li>
-          <li><strong>No</strong> abras el examen en dos dispositivos diferentes (se bloqueará automáticamente).</li>
-          <li><strong>No</strong> cambies de pestaña, no abras otras ventanas ni cambies a otra aplicación.</li>
+          <li><strong>Abre</strong> el examen en el mismo dispositivo en el que estas conectado en vivo.</li>
+          <li><strong>No</strong> cambies de pestaña, no abras otras ventanas ni cambies a otra aplicación, ni dispositivo.</li>
           <li><strong>No</strong> minimices el navegador ni salgas de la ventana antes de calificar.</li>
         </ul>
       </div>
@@ -195,7 +195,7 @@
           <h1 class="text-xs sm:text-base font-bold tracking-tight">No cambies de app, pestaña ni minimices</h1>
           <span id="student-badge" class="hidden sm:inline-block bg-red-950/80 text-red-100 border border-red-600 text-xs px-2 py-0.5 rounded font-mono"></span>
         </div>
-        <p class="text-[11px] sm:text-xs text-red-100">Examen de Análisis de Fenómenos Físicos I: Relación de Columnas • 20 Reactivos ( CONSIDERE g = 9.81 m/s²)</p>
+        <p class="text-[11px] sm:text-xs text-red-100">Examen de Cultura Digital I: Relación de Columnas • 20 Reactivos)</p>
       </div>
       <div class="flex items-center gap-2 sm:gap-3">
         <!-- Temporizador de 50 minutos -->
@@ -231,7 +231,7 @@
     <!-- COLUMNA A: Preguntas y Zonas de Destino (7 columnas en escritorio) -->
     <section class="lg:col-span-7 space-y-3" id="questions-container">
       <div class="flex items-center justify-between bg-white px-4 py-2.5 rounded-xl shadow-sm border border-gray-200">
-        <h2 class="font-bold text-gray-800 text-sm sm:text-base">Columna A: Planteamientos y Problemas</h2>
+        <h2 class="font-bold text-gray-800 text-sm sm:text-base">Columna A: Situaciones y Conceptos</h2>
         <span id="mobile-student-badge" class="sm:hidden text-xs font-mono font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded"></span>
       </div>
       <!-- Aquí se inyectan las 20 preguntas con JS -->
@@ -280,7 +280,7 @@
         <span class="inline-block bg-blue-100 text-blue-800 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1.5">
           Comprobante Oficial de Evaluación
         </span>
-        <h3 class="text-lg sm:text-xl font-bold text-gray-900">Examen de Física: Relación de Columnas</h3>
+        <h3 class="text-lg sm:text-xl font-bold text-gray-900">Examen FINAL de Cultura Digital I: Relación de Columnas</h3>
         <p class="text-xs text-rose-700 font-semibold mt-1 bg-rose-50 border border-rose-200 rounded-lg py-1.5 px-2.5">
           📸 Toma captura de pantalla completa a este informe y envíala a tu docente.
         </p>
@@ -345,6 +345,51 @@
       "FISICA01", "FISICA02", "FISICA03", "ALUMNO01", "PRUEBA01"
     ];
 
+
+const AUTHORIZED_MATRICULAS = [
+    "27A0230257",
+    "27A0230237",
+    "27A0230191",
+    "27A0230140",
+    "27A0230031",
+    "27A0230189",
+    "27A0230315",
+    "27A0230329",
+    "27A0230069",
+    "27A0230214",
+    "27A0230275",
+    "27A0230281",
+    "27A0230213",
+    "27A0230209",
+    "27A0230305",
+    "27A0230283",
+    "27A0230284",
+    "27A0230328",
+    "27A0230297",
+    "27A0230230",
+    "27A0230043",
+    "27A0230294",
+    "27A0230252",
+    "27A0230183",
+    "26A0230305",
+    "27A0230290",
+    "27A0230303",
+    "27A0230269",
+    "27A0230327",  
+    "ALUMNO01",
+    "PRUEBA01"
+];
+
+
+
+
+
+
+
+
+
+
+    
     // Clave docente codificada en Base64 ("PROFE2026" -> "UFJPRkUyMDI2")
     const HASH_CLAVE_DOCENTE = "UFJPRkUyMDI2";
 
