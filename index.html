@@ -1,511 +1,1317 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Evaluación en Línea</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
-        body, html {
-            height: 100%;
-            background: #f0f4f8;
-            overscroll-behavior: none;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Examen Interactivo de Física - Relación de Columnas</title>
+  <!-- Carga de Tailwind CSS para un diseño moderno, ligero y responsivo -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f3f4f6;
+      color: #1f2937;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        /* VISTA INICIO */
-        #vista-inicio {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100dvh;
-            padding: 1.2rem;
-        }
-        .card {
-            background: white;
-            padding: 2rem 1.5rem;
-            border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-            max-width: 460px;
-            width: 100%;
-            text-align: center;
-        }
-        .card h2 {
-            color: #0f172a;
-            margin-bottom: 0.6rem;
-            font-size: 1.45rem;
-        }
-        .card p {
-            color: #475569;
-            line-height: 1.5;
-            margin-bottom: 1.2rem;
-            font-size: 0.95rem;
-        }
-        .advertencia {
-            background: #fef2f2;
-            border-left: 4px solid #dc2626;
-            color: #991b1b;
-            padding: 14px;
-            border-radius: 8px;
-            font-size: 0.88rem;
-            margin-bottom: 1.5rem;
-            text-align: left;
-            line-height: 1.6;
-        }
-        .advertencia ul {
-            margin-left: 1.2rem;
-            margin-top: 0.4rem;
-        }
-        .btn-principal {
-            background: #03787c;
-            color: white;
-            border: none;
-            padding: 16px 24px;
-            font-size: 1rem;
-            border-radius: 10px;
-            cursor: pointer;
-            font-weight: 700;
-            width: 100%;
-            transition: background 0.2s, transform 0.1s;
-        }
-        .btn-principal:hover {
-            background: #025f62;
-        }
-        .btn-principal:active {
-            transform: scale(0.98);
-        }
+    /* Estilos optimizados para arrastrar sin lag en Android gama baja */
+    .draggable-card {
+      touch-action: pan-y; /* Permite scroll vertical normal si no se mantiene presionado */
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
 
-        /* VISTA EXAMEN */
-        #vista-examen {
-            display: none;
-            height: 100dvh;
-            flex-direction: column;
-            overflow: hidden;
-            background: #ffffff;
-        }
-        .barra-superior {
-            background: #b91c1c;
-            color: white;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 16px;
-            font-size: 0.84rem;
-            font-weight: 600;
-            flex-shrink: 0;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-            z-index: 10;
-        }
-        .estado-vigilancia {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .punto-vivo {
-            width: 8px;
-            height: 8px;
-            background: #4ade80;
-            border-radius: 50%;
-            animation: pulso 1.5s infinite;
-        }
-        @keyframes pulso {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.4; transform: scale(1.2); }
-        }
-        .reloj {
-            background: rgba(0, 0, 0, 0.35);
-            padding: 5px 12px;
-            border-radius: 6px;
-            font-variant-numeric: tabular-nums;
-            font-size: 0.95rem;
-            letter-spacing: 0.5px;
-        }
-        .reloj-alerta {
-            background: #facc15;
-            color: #713f12;
-            animation: parpadeo 1s infinite;
-        }
-        @keyframes parpadeo {
-            50% { opacity: 0.65; }
-        }
-        iframe {
-            width: 100%;
-            height: 100%;
-            flex-grow: 1;
-            border: none;
-        }
+    .draggable-card.dragging {
+      opacity: 0.5;
+      transform: scale(0.98);
+    }
 
-        /* VISTA BLOQUEADA */
-        #vista-bloqueada {
-            display: none;
-            justify-content: center;
-            align-items: center;
-            min-height: 100dvh;
-            padding: 1.5rem;
-            background: #7f1d1d;
-            color: white;
-            text-align: center;
-            position: relative;
-        }
-        .contenedor-bloqueo {
-            max-width: 420px;
-            width: 100%;
-        }
-        .btn-candado {
-            position: fixed;
-            bottom: 16px;
-            right: 16px;
-            background: rgba(255, 255, 255, 0.15);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            color: white;
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            font-size: 1.1rem;
-            cursor: pointer;
-        }
-        #panel-docente {
-            display: none;
-            margin-top: 1.2rem;
-            background: rgba(0, 0, 0, 0.45);
-            padding: 1.2rem;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-        }
-        #panel-docente input {
-            width: 100%;
-            padding: 10px;
-            border-radius: 6px;
-            border: none;
-            margin-bottom: 10px;
-            text-align: center;
-            font-size: 1rem;
-        }
-        .grupo-botones-docente {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-        .btn-continuar {
-            background: #16a34a;
-            color: white;
-            border: none;
-            padding: 10px;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .btn-reiniciar {
-            background: #d97706;
-            color: white;
-            border: none;
-            padding: 8px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            cursor: pointer;
-        }
-    </style>
+    .draggable-card.selected-mobile {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3);
+    }
+
+    .dropzone {
+      min-height: 54px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .dropzone.drag-over {
+      background-color: #dbeafe;
+      border-color: #2563eb;
+      border-style: solid;
+    }
+
+    /* Clon flotante para arrastre táctil fluido en Android */
+    #touch-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.92;
+      transform: translate(-50%, -50%) scale(1.02);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25);
+      max-width: 85vw;
+    }
+
+    /* Scrollbar limpio */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    /* Indicador pulsante de vigilancia activa */
+    @keyframes pulso-vivo {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+    .punto-vivo {
+      width: 8px;
+      height: 8px;
+      background: #4ade80;
+      border-radius: 50%;
+      animation: pulso-vivo 1.5s infinite;
+      display: inline-block;
+    }
+  </style>
 </head>
-<body oncontextmenu="return false;">
+<body class="min-h-screen flex flex-col select-none" oncontextmenu="return false;">
 
-    <!-- PANTALLA 1: INSTRUCCIONES -->
-    <div id="vista-inicio">
-        <div class="card">
-            <h2>Evaluación en Línea</h2>
-            <p>Dispones de <strong>50 minutos</strong> continuos para responder y enviar tus respuestas.</p>
-            <div class="advertencia">
-                <strong>⚠️ Reglas estrictas (Celular y PC):</strong>
-                <ul>
-                    <li>Antes de Comenzar, en un papel anota tu matricula correctamente</li>
-                    <li>No cambies de pestaña, no abras otras ventanas ni cambies a otra aplicación.</li>
-                    <li>No minimices el navegador ni intentes cerrar la evaluación antes de enviar.</li>
-                    <li>Usa únicamente teclado y ratón/pantalla táctil en esta página.</li>
-                    <li>Se bloqueara el examen si cambias de pantalla.</li>
-                </ul>
-            </div>
-            <button class="btn-principal" onclick="iniciarExamen()">Comenzar Examen</button>
+  <!-- PANTALLA DE ACCESO / IDENTIFICACIÓN POR MATRÍCULA -->
+  <div id="login-screen" class="fixed inset-0 bg-slate-900/95 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 my-auto">
+      <div class="text-center mb-5">
+        <div class="w-14 h-14 bg-blue-100 text-blue-700 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl font-bold shadow-sm">
+          🔒
         </div>
-    </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Evaluación en Línea de Física</h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">Dispones de <strong>50 minutos</strong> continuos • Relación de Columnas</p>
+      </div>
 
-    <!-- PANTALLA 2: EXAMEN ACTIVO -->
-    <div id="vista-examen">
-        <div class="barra-superior">
-            <div class="estado-vigilancia">
-                <span class="punto-vivo"></span>
-                <span>No cambies de app, pestaña ni minimices</span>
-            </div>
-            <span id="temporizador" class="reloj">⏱️ 50:00</span>
+      <!-- Reglas estrictas integradas -->
+      <div class="bg-rose-50 border-l-4 border-rose-600 text-rose-900 p-3.5 rounded-r-xl text-xs mb-5 leading-relaxed">
+        <p class="font-bold mb-1">⚠️ Reglas estrictas (Celular y PC):</p>
+        <ul class="list-disc list-inside space-y-1 text-rose-800">
+          <li>Verifica y escribe tu matrícula institucional correctamente.</li>
+          <li><strong>No</strong> abras el examen en dos dispositivos diferentes (se bloqueará automáticamente).</li>
+          <li><strong>No</strong> cambies de pestaña, no abras otras ventanas ni cambies a otra aplicación.</li>
+          <li><strong>No</strong> minimices el navegador ni salgas de la ventana antes de calificar.</li>
+        </ul>
+      </div>
+
+      <form id="login-form" onsubmit="verifyStudent(event)" class="space-y-4">
+        <div>
+          <label for="matricula-input" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
+            Ingresa tu Matrícula Institucional
+          </label>
+          <input 
+            type="text" 
+            id="matricula-input" 
+            placeholder="Ej. A2026001" 
+            required
+            autocomplete="off"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm sm:text-base font-medium uppercase tracking-wider text-slate-900"
+          >
         </div>
-        <iframe
-            id="formulario"
-            src=""
-            referrerpolicy="no-referrer-when-downgrade"
-            allow="fullscreen"
-            allowfullscreen>
-        </iframe>
-    </div>
 
-    <!-- PANTALLA 3: BLOQUEO -->
-    <div id="vista-bloqueada">
-        <div class="contenedor-bloqueo">
-            <h1 id="titulo-bloqueo" style="font-size: 1.8rem; margin-bottom: 0.8rem;">🚫 Examen Bloqueado</h1>
-            <p id="mensaje-bloqueo" style="font-size: 1.05rem; line-height: 1.5; color: #fecaca;">
-                Se detectó un cambio de pestaña, minimización, cambio de aplicación o salida de la ventana.
+        <div id="login-error" class="hidden text-xs sm:text-sm text-rose-700 bg-rose-50 border border-rose-200 p-3 rounded-xl font-medium"></div>
+
+        <button 
+          type="submit" 
+          id="btn-start-exam"
+          class="w-full bg-teal-700 hover:bg-teal-800 active:bg-teal-900 text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition text-sm sm:text-base flex items-center justify-center gap-2"
+        >
+          <span>Comenzar Examen</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PANTALLA DE BLOQUEO POR INFRACCIÓN, SESIÓN DUPLICADA O TIEMPO AGOTADO -->
+  <div id="lock-screen" class="fixed inset-0 bg-rose-950/95 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-2 border-rose-500 text-center relative">
+      <div class="w-16 h-16 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl font-bold">
+        🚫
+      </div>
+      <h2 id="lock-title" class="text-xl sm:text-2xl font-bold text-rose-900 mb-2">Examen Bloqueado</h2>
+      <p id="lock-reason" class="text-xs sm:text-sm text-slate-600 mb-5 leading-relaxed">
+        Se detectó un cambio de pestaña, minimización, cambio de aplicación o apertura en otro dispositivo.
+      </p>
+
+      <!-- Botón candado para desplegar el panel docente -->
+      <button 
+        type="button" 
+        onclick="toggleTeacherPanel()" 
+        class="mx-auto mb-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
+        title="Acceso docente"
+      >
+        <span>🔒 Panel de Control Docente</span>
+      </button>
+
+      <div id="teacher-panel" class="hidden bg-slate-50 p-4 rounded-xl border border-slate-200 text-left mt-2">
+        <label for="unlock-code-input" class="block text-xs font-bold text-slate-700 mb-1.5">
+          Clave Docente:
+        </label>
+        <input 
+          type="password" 
+          id="unlock-code-input" 
+          placeholder="Ingresa clave docente..." 
+          onkeyup="if(event.key==='Enter') attemptUnlock(false)"
+          class="w-full px-3 py-2.5 rounded-lg border border-slate-300 focus:border-rose-500 outline-none text-sm font-mono mb-2.5 text-center"
+        >
+        <div class="flex flex-col gap-2">
+          <button 
+            type="button" 
+            onclick="attemptUnlock(false)" 
+            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold py-2.5 px-4 rounded-lg transition"
+          >
+            Desbloquear y Continuar
+          </button>
+          <button 
+            type="button" 
+            onclick="attemptUnlock(true)" 
+            class="w-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold py-2 px-4 rounded-lg transition"
+          >
+            Reiniciar Tiempo (50 min) y Desbloquear
+          </button>
+        </div>
+        <p id="unlock-error" class="hidden text-xs text-rose-600 font-semibold mt-2 text-center"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Encabezado Fijo Ligero con Barra de Vigilancia -->
+  <header class="bg-red-800 text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-3 py-2.5 sm:px-6 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="punto-vivo shrink-0"></span>
+          <h1 class="text-xs sm:text-base font-bold tracking-tight">No cambies de app, pestaña ni minimices</h1>
+          <span id="student-badge" class="hidden sm:inline-block bg-red-950/80 text-red-100 border border-red-600 text-xs px-2 py-0.5 rounded font-mono"></span>
+        </div>
+        <p class="text-[11px] sm:text-xs text-red-100">Examen de Física: Relación de Columnas • 20 Reactivos (g = 9.81 m/s²)</p>
+      </div>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Temporizador de 50 minutos -->
+        <div id="timer-box" class="bg-black/35 px-2.5 py-1.5 rounded-lg border border-red-600/50 text-xs sm:text-sm font-mono font-bold text-amber-300 flex items-center gap-1">
+          <span>⏱️</span>
+          <span id="timer-display">50:00</span>
+        </div>
+        <div class="bg-black/35 px-2.5 py-1.5 rounded-lg border border-red-600/50 text-xs sm:text-sm font-medium">
+          <span class="hidden sm:inline">Faltan: </span><span id="missing-count" class="text-amber-300 font-bold">20</span><span class="hidden sm:inline"> por relacionar</span>
+        </div>
+        <button id="btn-submit" onclick="requestFinishConfirmation()" class="bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-lg shadow transition">
+          Terminar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Banner de Instrucciones -->
+  <div class="max-w-7xl mx-auto w-full px-3 pt-4 sm:px-6">
+    <div class="bg-blue-50 border-l-4 border-blue-600 p-3 sm:p-4 rounded-r-lg shadow-sm text-xs sm:text-sm text-blue-950">
+      <p class="font-semibold mb-1">Instrucciones de uso (PC y Celular):</p>
+      <ul class="list-disc list-inside space-y-0.5 text-blue-900">
+        <li><strong>Arrastrar y soltar / Toque rápido:</strong> Relaciona cada respuesta de la <em>Columna B</em> con su pregunta en la <em>Columna A</em>. Cada relación correcta vale <strong>0.5 puntos</strong>.</li>
+        <li><strong>Límite de 3 movimientos por pregunta:</strong> Solo puedes asignar o cambiar la respuesta de cada pregunta hasta <strong>3 veces</strong>; en el 3.er movimiento quedará fija y bloqueada.</li>
+        <li>Al completar las 20 relaciones, confirma para finalizar y toma captura de pantalla de tu reporte para enviarla al docente.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Contenedor Principal Dividido -->
+  <main class="max-w-7xl mx-auto w-full px-3 py-4 sm:px-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    
+    <!-- COLUMNA A: Preguntas y Zonas de Destino (7 columnas en escritorio) -->
+    <section class="lg:col-span-7 space-y-3" id="questions-container">
+      <div class="flex items-center justify-between bg-white px-4 py-2.5 rounded-xl shadow-sm border border-gray-200">
+        <h2 class="font-bold text-gray-800 text-sm sm:text-base">Columna A: Planteamientos y Problemas</h2>
+        <span id="mobile-student-badge" class="sm:hidden text-xs font-mono font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded"></span>
+      </div>
+      <!-- Aquí se inyectan las 20 preguntas con JS -->
+      <div id="questions-list" class="space-y-3"></div>
+    </section>
+
+    <!-- COLUMNA B: Banco de Respuestas Arrastrables (5 columnas en escritorio, sticky) -->
+    <aside class="lg:col-span-5 lg:sticky lg:top-20 bg-white p-3 sm:p-4 rounded-xl shadow-sm border border-gray-200">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-gray-100">
+        <h2 class="font-bold text-gray-800 text-sm sm:text-base">Columna B: Respuestas Disponibles</h2>
+        <span id="remaining-badge" class="text-xs bg-gray-100 text-gray-700 px-2.5 py-1 rounded-full font-semibold">20 libres</span>
+      </div>
+      <!-- Contenedor con scroll interno en pantallas grandes para evitar desplazamientos largos -->
+      <div id="answers-bank" class="space-y-2 max-h-[65vh] lg:max-h-[72vh] overflow-y-auto pr-1">
+        <!-- Aquí se inyectan las 20 respuestas mezcladas -->
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Modal de Confirmación para Terminar el Examen -->
+  <div id="confirm-modal" class="fixed inset-0 bg-black/65 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-200 text-center">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl font-bold">
+        ?
+      </div>
+      <h3 class="text-lg sm:text-xl font-bold text-gray-900 mb-2">¿Deseas terminar el examen?</h3>
+      <p class="text-xs sm:text-sm text-gray-600 mb-5 leading-relaxed">
+        Has completado las 20 relaciones. Si confirmas ahora, ya no podrás modificar ninguna respuesta y se generará tu reporte final con tu puntaje.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button type="button" onclick="closeConfirmModal()" class="w-full px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs sm:text-sm font-semibold rounded-xl transition">
+          Seguir revisando
+        </button>
+        <button type="button" onclick="confirmAndEvaluate()" class="w-full px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow transition">
+          Sí, terminar y ver puntaje
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal / Comprobante Oficial de Resultados para Captura de Pantalla -->
+  <div id="result-modal" class="fixed inset-0 bg-slate-900/80 z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border-2 border-blue-600 my-auto">
+      <div class="text-center border-b border-gray-200 pb-3 mb-4">
+        <span class="inline-block bg-blue-100 text-blue-800 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1.5">
+          Comprobante Oficial de Evaluación
+        </span>
+        <h3 class="text-lg sm:text-xl font-bold text-gray-900">Examen de Física: Relación de Columnas</h3>
+        <p class="text-xs text-rose-700 font-semibold mt-1 bg-rose-50 border border-rose-200 rounded-lg py-1.5 px-2.5">
+          📸 Toma captura de pantalla completa a este informe y envíala a tu docente.
+        </p>
+      </div>
+
+      <!-- Datos detallados del informe -->
+      <div class="bg-slate-50 rounded-xl p-3.5 sm:p-4 border border-slate-200 space-y-2.5 text-xs sm:text-sm mb-4">
+        <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+          <span class="text-slate-500 font-medium">Matrícula del alumno:</span>
+          <span id="rep-matricula" class="font-mono font-bold text-slate-900 text-sm sm:text-base">---</span>
+        </div>
+        <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+          <span class="text-slate-500 font-medium">Inicio del examen:</span>
+          <span id="rep-start-time" class="font-semibold text-slate-800 text-right">---</span>
+        </div>
+        <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+          <span class="text-slate-500 font-medium">Término del examen:</span>
+          <span id="rep-end-time" class="font-semibold text-slate-800 text-right">---</span>
+        </div>
+        <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+          <span class="text-slate-500 font-medium">Tiempo utilizado:</span>
+          <span id="rep-duration" class="font-mono font-bold text-blue-700">---</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-slate-500 font-medium">Movimientos totales efectuados:</span>
+          <span id="rep-total-moves" class="font-mono font-bold text-slate-900">0</span>
+        </div>
+      </div>
+
+      <!-- Puntaje Total Obtenido (0.5 pts por acierto) -->
+      <div class="bg-emerald-50 border-2 border-emerald-500 rounded-xl p-4 text-center mb-4">
+        <span class="block text-xs font-bold uppercase tracking-wider text-emerald-800 mb-0.5">Puntaje Total Obtenido</span>
+        <div class="flex items-baseline justify-center gap-1.5">
+          <span id="rep-total-points" class="text-3xl sm:text-4xl font-extrabold text-emerald-700">0.0</span>
+          <span class="text-sm font-bold text-emerald-800">/ 10.0 pts</span>
+        </div>
+        <span class="block text-[11px] text-emerald-700 mt-1">(Valor: 0.5 puntos por cada relación correcta)</span>
+      </div>
+
+      <p class="text-[11px] text-center text-gray-500">
+        Evaluación finalizada y bloqueada. Ya no se permiten modificaciones.
+      </p>
+    </div>
+  </div>
+
+  <!-- Toast de aviso ligero (sin alert) -->
+  <div id="toast-msg" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50 text-center max-w-[90vw]"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* =========================================================================
+       CONFIGURACIÓN DEL DOCENTE (LISTA OCULTA DE MATRÍCULAS Y CÓDIGO MAESTRO)
+       ========================================================================= */
+    // Lista oculta de matrículas autorizadas (puedes agregar o modificar las que necesites)
+    const AUTHORIZED_MATRICULAS = [
+      "25A0230062", "25A0230288", "25A0230074", "25A0230110", "25A0230330",
+      "25A0230101", "25A0230048", "A2026008", "A2026009", "A2026010",
+      "2026101", "2026102", "2026103", "2026104", "2026105",
+      "FISICA01", "FISICA02", "FISICA03", "ALUMNO01", "PRUEBA01"
+    ];
+
+    // Clave docente codificada en Base64 ("PROFE2026" -> "UFJPRkUyMDI2")
+    const HASH_CLAVE_DOCENTE = "UFJPRkUyMDI2";
+
+    // Duración del examen en segundos (50 minutos = 3000 segundos)
+    const EXAM_DURATION_SECONDS = 50 * 60;
+
+    /* =========================================================================
+       BLOQUEO DE VENTANAS EXTERNAS, ENLACES Y ATAJOS DE INSPECCIÓN
+       ========================================================================= */
+    window.open = function() {
+      return null;
+    };
+
+    document.addEventListener("click", (e) => {
+      const enlace = e.target.closest("a[target='_blank']");
+      if (enlace) {
+        enlace.setAttribute("target", "_self");
+      }
+    }, true);
+
+    document.addEventListener("keydown", (e) => {
+      if (
+        e.key === "F12" ||
+        (e.ctrlKey && e.shiftKey && ["I", "i", "J", "j", "C", "c"].includes(e.key)) ||
+        (e.ctrlKey && ["u", "U", "s", "S"].includes(e.key))
+      ) {
+        e.preventDefault();
+      }
+    });
+
+    /* =========================================================================
+       INICIALIZACIÓN DE SERVICIOS EN LA NUBE PARA CONTROL DE SESIÓN ÚNICA
+       ========================================================================= */
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+
+    if (firebaseConfig) {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      auth = getAuth(app);
+    }
+
+    async function ensureAuth() {
+      if (!auth) return null;
+      if (auth.currentUser) return auth.currentUser;
+      try {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+        return currentUser;
+      } catch (err) {
+        console.error("Error de autenticación:", err);
+        return null;
+      }
+    }
+
+    // Identificador único de esta pestaña/dispositivo actual
+    const DEVICE_SESSION_ID = (typeof crypto !== 'undefined' && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : 'dev_' + Date.now() + '_' + Math.random().toString(36).substring(2, 9);
+
+    let activeMatricula = null;
+    let sessionUnsubscribe = null;
+    let timerInterval = null;
+    let examStartTimestamp = 0;
+    let examEndTimestamp = 0;
+    let isLocked = false;
+    let vigilanciaActiva = false;
+    let examStarted = false;
+
+    function formatDateTime(timestampMs) {
+      const d = new Date(timestampMs);
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const year = d.getFullYear();
+      const hours = String(d.getHours()).padStart(2, '0');
+      const minutes = String(d.getMinutes()).padStart(2, '0');
+      return `${day}/${month}/${year} ${hours}:${minutes} hrs`;
+    }
+
+    function formatElapsedDuration(ms) {
+      const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      return `${mins} min ${String(secs).padStart(2, '0')} seg`;
+    }
+
+    function requestFullScreenMode() {
+      const elem = document.documentElement;
+      if (elem.requestFullscreen) {
+        elem.requestFullscreen().catch(() => {});
+      } else if (elem.webkitRequestFullscreen) {
+        elem.webkitRequestFullscreen();
+      }
+    }
+
+    /* =========================================================================
+       VERIFICACIÓN DE MATRÍCULA Y CONTROL ANTI-DUPLICIDAD
+       ========================================================================= */
+    window.verifyStudent = async function(e) {
+      e.preventDefault();
+      const inputEl = document.getElementById('matricula-input');
+      const errorEl = document.getElementById('login-error');
+      const btnEl = document.getElementById('btn-start-exam');
+
+      const matricula = inputEl.value.trim().toUpperCase();
+      errorEl.classList.add('hidden');
+
+      // 1. Verificar si la matrícula está en la lista oculta autorizada
+      if (!AUTHORIZED_MATRICULAS.includes(matricula)) {
+        errorEl.textContent = "Matrícula no registrada o no autorizada para presentar este examen.";
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      btnEl.disabled = true;
+      btnEl.textContent = "Verificando sesión...";
+
+      try {
+        const user = await ensureAuth();
+        if (db && user) {
+          const sessionRef = doc(db, 'artifacts', appId, 'public', 'data', 'exam_sessions', matricula);
+          const snap = await getDoc(sessionRef);
+
+          if (snap.exists()) {
+            const data = snap.data();
+
+            // Si ya terminó el examen anteriormente
+            if (data.completed) {
+              errorEl.textContent = `La matrícula ${matricula} ya finalizó y envió este examen (Puntaje: ${data.grade} pts).`;
+              errorEl.classList.remove('hidden');
+              btnEl.disabled = false;
+              btnEl.textContent = "Comenzar Examen";
+              return;
+            }
+
+            // Si ya está bloqueado
+            if (data.locked) {
+              activeMatricula = matricula;
+              examStartTimestamp = data.startedAt || Date.now();
+              examEndTimestamp = data.endTimestamp || (Date.now() + EXAM_DURATION_SECONDS * 1000);
+              showLockScreen(data.lockReason || "Este examen se encuentra bloqueado. Solicita al docente ingresar su clave.");
+              listenToSessionChanges(sessionRef);
+              return;
+            }
+
+            // Si ya está abierto en otro dispositivo distinto
+            if (data.activeDeviceId && data.activeDeviceId !== DEVICE_SESSION_ID) {
+              const reason = "Se detectó un intento de apertura simultánea en dos dispositivos diferentes con la misma matrícula.";
+              await updateDoc(sessionRef, {
+                locked: true,
+                lockReason: reason
+              });
+              activeMatricula = matricula;
+              examStartTimestamp = data.startedAt || Date.now();
+              examEndTimestamp = data.endTimestamp || (Date.now() + EXAM_DURATION_SECONDS * 1000);
+              showLockScreen(reason);
+              listenToSessionChanges(sessionRef);
+              return;
+            }
+
+            examStartTimestamp = data.startedAt || Date.now();
+            examEndTimestamp = data.endTimestamp || (Date.now() + EXAM_DURATION_SECONDS * 1000);
+          } else {
+            // Crear sesión nueva vinculada exclusivamente a este dispositivo
+            examStartTimestamp = Date.now();
+            examEndTimestamp = examStartTimestamp + (EXAM_DURATION_SECONDS * 1000);
+            await setDoc(sessionRef, {
+              matricula: matricula,
+              activeDeviceId: DEVICE_SESSION_ID,
+              locked: false,
+              completed: false,
+              startedAt: examStartTimestamp,
+              endTimestamp: examEndTimestamp
+            });
+          }
+
+          // Escuchar cambios en tiempo real por si otro dispositivo intenta entrar después
+          listenToSessionChanges(sessionRef);
+        } else {
+          examStartTimestamp = Date.now();
+          examEndTimestamp = examStartTimestamp + (EXAM_DURATION_SECONDS * 1000);
+        }
+
+        // Acceso concedido: activar pantalla completa, iniciar examen y vigilancia
+        activeMatricula = matricula;
+        examStarted = true;
+        document.getElementById('student-badge').textContent = `Matrícula: ${matricula}`;
+        document.getElementById('mobile-student-badge').textContent = matricula;
+        document.getElementById('login-screen').classList.add('hidden');
+
+        requestFullScreenMode();
+        initExam();
+        startCountdownTimer();
+
+        // Activar vigilancia de cambio de ventana/pestaña tras breve margen de estabilización
+        setTimeout(() => {
+          if (!isLocked && !isEvaluated) {
+            vigilanciaActiva = true;
+          }
+        }, 2500);
+      } catch (err) {
+        console.error(err);
+        errorEl.textContent = "Error de conexión al validar la sesión. Verifica tu internet e intenta nuevamente.";
+        errorEl.classList.remove('hidden');
+        btnEl.disabled = false;
+        btnEl.textContent = "Comenzar Examen";
+      }
+    };
+
+    /**
+     * Escucha en tiempo real el estado de la matrícula en la nube.
+     * Si otro dispositivo abre el examen, ambos se bloquean al instante.
+     */
+    function listenToSessionChanges(sessionRef) {
+      if (sessionUnsubscribe) sessionUnsubscribe();
+      sessionUnsubscribe = onSnapshot(sessionRef, (docSnap) => {
+        if (!docSnap.exists()) return;
+        const data = docSnap.data();
+
+        if (data.endTimestamp) {
+          examEndTimestamp = data.endTimestamp;
+        }
+
+        if (data.locked && !isLocked && !isEvaluated) {
+          showLockScreen(data.lockReason || "El examen fue bloqueado por seguridad.");
+        } else if (!data.locked && isLocked && data.activeDeviceId === DEVICE_SESSION_ID) {
+          hideLockScreen();
+          showToast("Examen desbloqueado por el docente. Puedes continuar.");
+        }
+      }, (error) => {
+        console.error("Error en monitoreo de sesión:", error);
+      });
+    }
+
+    /**
+     * Bloquea el examen ante infracción (cambio de pestaña, minimizar, salir de app, etc.)
+     */
+    async function triggerExamLock(reasonText) {
+      if (isLocked || isEvaluated || !examStarted) return;
+      vigilanciaActiva = false;
+      showLockScreen(reasonText);
+
+      if (db && currentUser && activeMatricula) {
+        try {
+          const sessionRef = doc(db, 'artifacts', appId, 'public', 'data', 'exam_sessions', activeMatricula);
+          await updateDoc(sessionRef, {
+            locked: true,
+            lockReason: reasonText
+          });
+        } catch (err) {
+          console.error("Error al sincronizar bloqueo:", err);
+        }
+      }
+    }
+
+    function showLockScreen(reasonText) {
+      isLocked = true;
+      vigilanciaActiva = false;
+      clearInterval(timerInterval);
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('lock-reason').textContent = reasonText;
+      const lockEl = document.getElementById('lock-screen');
+      lockEl.classList.remove('hidden');
+      lockEl.classList.add('flex');
+    }
+
+    window.toggleTeacherPanel = function() {
+      const panel = document.getElementById('teacher-panel');
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        document.getElementById('unlock-code-input').focus();
+      }
+    };
+
+    function hideLockScreen() {
+      isLocked = false;
+      examStarted = true;
+      const lockEl = document.getElementById('lock-screen');
+      lockEl.classList.add('hidden');
+      lockEl.classList.remove('flex');
+      document.getElementById('teacher-panel').classList.add('hidden');
+      document.getElementById('unlock-code-input').value = '';
+      document.getElementById('unlock-error').classList.add('hidden');
+
+      if (!activeMatricula) return;
+      document.getElementById('student-badge').textContent = `Matrícula: ${activeMatricula}`;
+      document.getElementById('mobile-student-badge').textContent = activeMatricula;
+
+      requestFullScreenMode();
+
+      if (document.getElementById('questions-list').children.length === 0) {
+        initExam();
+      }
+      startCountdownTimer();
+
+      setTimeout(() => {
+        if (!isLocked && !isEvaluated) {
+          vigilanciaActiva = true;
+        }
+      }, 2500);
+    }
+
+    /**
+     * Permite al docente desbloquear el examen (y opcionalmente reiniciar los 50 min)
+     */
+    window.attemptUnlock = async function(resetTimer = false) {
+      const codeInput = document.getElementById('unlock-code-input').value.trim();
+      const errEl = document.getElementById('unlock-error');
+
+      if (btoa(codeInput) !== HASH_CLAVE_DOCENTE) {
+        errEl.textContent = "Clave docente incorrecta. Solicita autorización al profesor.";
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (resetTimer || !examEndTimestamp || examEndTimestamp <= Date.now()) {
+        examEndTimestamp = Date.now() + (EXAM_DURATION_SECONDS * 1000);
+      }
+
+      if (db && currentUser && activeMatricula) {
+        try {
+          const sessionRef = doc(db, 'artifacts', appId, 'public', 'data', 'exam_sessions', activeMatricula);
+          await updateDoc(sessionRef, {
+            locked: false,
+            activeDeviceId: DEVICE_SESSION_ID,
+            lockReason: "",
+            endTimestamp: examEndTimestamp
+          });
+        } catch (err) {
+          console.error("Error al desbloquear:", err);
+        }
+      }
+      hideLockScreen();
+    };
+
+    /* =========================================================================
+       DETECCIÓN DE CAMBIO DE PESTAÑA, MINIMIZACIÓN O CAMBIO DE APLICACIÓN
+       ========================================================================= */
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && vigilanciaActiva) {
+        triggerExamLock("Se detectó un cambio de pestaña, minimización o cambio de aplicación.");
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      if (vigilanciaActiva) {
+        triggerExamLock("Se detectó salida de la ventana del examen o cambio a otra aplicación.");
+      }
+    });
+
+    window.addEventListener("pagehide", () => {
+      if (vigilanciaActiva) {
+        triggerExamLock("Se detectó intento de cierre o salida de la página del examen.");
+      }
+    });
+
+    /* =========================================================================
+       TEMPORIZADOR DE 50 MINUTOS BASADO EN MARCA DE TIEMPO REAL
+       ========================================================================= */
+    function startCountdownTimer() {
+      clearInterval(timerInterval);
+      if (!examEndTimestamp) {
+        examEndTimestamp = Date.now() + (EXAM_DURATION_SECONDS * 1000);
+      }
+      updateTimerUI();
+
+      timerInterval = setInterval(() => {
+        if (isLocked || isEvaluated) {
+          clearInterval(timerInterval);
+          return;
+        }
+
+        const remainingMs = examEndTimestamp - Date.now();
+        updateTimerUI();
+
+        if (remainingMs <= 0) {
+          clearInterval(timerInterval);
+          showToast("¡Tiempo agotado! El examen se calificará automáticamente.");
+          window.evaluateExam(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const remainingSec = Math.max(0, Math.floor((examEndTimestamp - Date.now()) / 1000));
+      const mins = Math.floor(remainingSec / 60);
+      const secs = remainingSec % 60;
+      const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      const displayEl = document.getElementById('timer-display');
+      const boxEl = document.getElementById('timer-box');
+
+      displayEl.textContent = formatted;
+
+      // Alerta visual cuando quedan menos de 5 minutos
+      if (remainingSec <= 300) {
+        boxEl.classList.remove('text-amber-300', 'border-red-600/50');
+        boxEl.classList.add('bg-amber-300', 'text-amber-950', 'border-amber-400', 'animate-pulse');
+      } else {
+        boxEl.classList.add('text-amber-300', 'border-red-600/50');
+        boxEl.classList.remove('bg-amber-300', 'text-amber-950', 'border-amber-400', 'animate-pulse');
+      }
+    }
+
+    /**
+     * Banco de datos de los 20 reactivos de Física.
+     * Cada objeto vincula el id de la pregunta con su respuesta exacta.
+     */
+    const examData = [
+      {
+        id: 1,
+        question: "Condición necesaria para que aparezca la fuerza de fricción estática entre dos superficies.",
+        answer: "Contacto físico entre superficies y una fuerza externa que intente iniciar el desplazamiento."
+      },
+      {
+        id: 2,
+        question: "Tensión horizontal mínima para mover un bloque de 12 kg sobre una superficie con μs = 0.25.",
+        answer: "29.43 N"
+      },
+      {
+        id: 3,
+        question: "Diferencia esencial entre la fuerza gravitacional y la fuerza electrostática.",
+        answer: "La gravedad es siempre atractiva; la electrostática puede ser de atracción o repulsión."
+      },
+      {
+        id: 4,
+        question: "Cambio en la fuerza electrostática entre dos cargas si la distancia entre ellas se reduce a la mitad (r/2).",
+        answer: "La fuerza eléctrica aumenta cuatro veces su valor original (4F)."
+      },
+      {
+        id: 5,
+        question: "Estado de aceleración y fuerza neta de un sistema mecánico en equilibrio traslacional.",
+        answer: "Su aceleración es nula (a = 0) porque la resultante de todas las fuerzas externas es cero."
+      },
+      {
+        id: 6,
+        question: "Fuerza de reacción (Tercera Ley de Newton) cuando un trabajador empuja una caja contra una pared.",
+        answer: "La fuerza de igual magnitud y sentido opuesto que ejerce la caja sobre las manos del trabajador."
+      },
+      {
+        id: 7,
+        question: "Expresión matemática que define la Primera Condición de Equilibrio en el plano.",
+        answer: "ΣFx = 0 y ΣFy = 0"
+      },
+      {
+        id: 8,
+        question: "Tensión en cada uno de los dos cables simétricos a 30° de la horizontal que sostienen 150 N.",
+        answer: "150 N"
+      },
+      {
+        id: 9,
+        question: "Función de combinar un apoyo articulado fijo y un rodillo móvil en el diseño de una viga puente.",
+        answer: "Permite ligeras dilataciones térmicas y evita esfuerzos internos excesivos manteniendo el equilibrio."
+      },
+      {
+        id: 10,
+        question: "Relación entre la tensión (T) del cable y el peso (W) cuando un elevador asciende con aceleración a.",
+        answer: "La tensión es mayor que el peso (T = W + m · a)."
+      },
+      {
+        id: 11,
+        question: "Propósito principal de construir un Diagrama de Cuerpo Libre (DCL).",
+        answer: "Aislar un cuerpo para representar vectorialmente todas las fuerzas externas que actúan sobre él."
+      },
+      {
+        id: 12,
+        question: "Componente horizontal (Fx) de una fuerza de 100 N aplicada a 60° sobre la horizontal.",
+        answer: "50 N (Componente horizontal: 100 N · cos 60°)"
+      },
+      {
+        id: 13,
+        question: "Definición física de torca o momento de fuerza (τ) respecto a un eje de rotación.",
+        answer: "Magnitud que mide la tendencia de una fuerza a producir rotación alrededor de un eje (τ = r · F · sen θ)."
+      },
+      {
+        id: 14,
+        question: "Magnitud de la torca producida al aplicar 40 N perpendiculares en una llave de 0.25 m.",
+        answer: "10 N·m"
+      },
+      {
+        id: 15,
+        question: "Relación entre la fuerza aplicada a un resorte y su elongación (Δx) dentro de la zona elástica.",
+        answer: "Son directamente proporcionales entre sí (F = k · Δx)."
+      },
+      {
+        id: 16,
+        question: "Fuerza necesaria para alargar 0.10 m un resorte que se estira 0.04 m con 20 N.",
+        answer: "50 N"
+      },
+      {
+        id: 17,
+        question: "Significado físico de la constante elástica (k) y el límite de elasticidad de un material.",
+        answer: "k mide la rigidez (N/m); el límite elástico es el esfuerzo máximo sin deformación permanente."
+      },
+      {
+        id: 18,
+        question: "Fuerza máxima que soporta sin deformación permanente un alambre de 2 × 10⁻⁵ m² y Le = 200 × 10⁶ N/m².",
+        answer: "4000 N"
+      },
+      {
+        id: 19,
+        question: "Magnitud de la fuerza de empuje (E) sobre un cuerpo sumergido según el Principio de Arquímedes.",
+        answer: "Es igual al peso del volumen de fluido desalojado por el cuerpo (E = ρ_fluido · g · V_sumergido)."
+      },
+      {
+        id: 20,
+        question: "Fuerza de empuje vertical sobre un bloque de 0.05 m³ sumergido totalmente en agua (ρ = 1000 kg/m³).",
+        answer: "490.5 N"
+      }
+    ];
+
+    // Estado de la aplicación
+    let userAnswers = {}; // { questionId: answerId }
+    let questionMoves = {}; // { questionId: number (0..3) }
+    let totalMovesCount = 0; // Total de movimientos efectuados en todo el examen
+    let shuffledAnswers = [];
+    let selectedAnswerId = null; // Para modo toque rápido en celulares
+    let isEvaluated = false;
+
+    // Variables para control táctil (Touch Drag & Drop fluido en Android)
+    let touchDragId = null;
+    let touchGhost = null;
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let isDraggingTouch = false;
+
+    /**
+     * Mezcla un arreglo aleatoriamente (Algoritmo Fisher-Yates)
+     */
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Inicializa o reinicia el examen
+     */
+    function initExam() {
+      userAnswers = {};
+      questionMoves = {};
+      totalMovesCount = 0;
+      selectedAnswerId = null;
+      isEvaluated = false;
+      examData.forEach(item => {
+        questionMoves[item.id] = 0;
+      });
+      shuffledAnswers = shuffleArray(examData.map(item => ({ id: item.id, text: item.answer })));
+      renderQuestions();
+      renderAnswersBank();
+      updateProgress();
+    }
+
+    /**
+     * Renderiza las 20 tarjetas de preguntas (Columna A)
+     * Nota: No muestra si es correcto o incorrecto; controla los 3 movimientos máximos por pregunta.
+     */
+    function renderQuestions() {
+      const container = document.getElementById('questions-list');
+      container.innerHTML = '';
+
+      examData.forEach(item => {
+        const assignedId = userAnswers[item.id];
+        const assignedObj = assignedId ? examData.find(a => a.id === assignedId) : null;
+        const movesUsed = questionMoves[item.id] || 0;
+        const isQuestionLocked = movesUsed >= 3 || isEvaluated;
+
+        // Etiqueta discreta del estado de movimientos de cada pregunta
+        let movesBadge = '';
+        if (movesUsed >= 3) {
+          movesBadge = `<span class="shrink-0 text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded">🔒 Fija (3/3 mov.)</span>`;
+        } else {
+          movesBadge = `<span class="shrink-0 text-[11px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded">Movs: ${movesUsed}/3</span>`;
+        }
+
+        const qDiv = document.createElement('div');
+        qDiv.className = `bg-white p-3.5 sm:p-4 rounded-xl shadow-sm border ${isQuestionLocked && assignedObj ? 'border-slate-300 bg-slate-50/50' : 'border-gray-200'} transition`;
+
+        qDiv.innerHTML = `
+          <div class="flex items-start justify-between gap-2 mb-2.5">
+            <p class="text-xs sm:text-sm font-medium text-gray-800 leading-snug">
+              <span class="inline-block bg-slate-800 text-white text-xs font-bold px-2 py-0.5 rounded mr-1.5">${item.id}</span>
+              ${item.question}
             </p>
+            ${movesBadge}
+          </div>
 
-            <div id="panel-docente">
-                <p style="font-size: 0.85rem; margin-bottom: 8px; color: #fca5a5; font-weight: 600;">Panel de Control Docente</p>
-                <input
-                    type="password"
-                    id="input-clave"
-                    placeholder="Clave docente"
-                    onkeyup="if(event.key==='Enter') verificarClaveDocente(false)"
-                >
-                <div class="grupo-botones-docente">
-                    <button class="btn-continuar" onclick="verificarClaveDocente(false)">Desbloquear y Continuar</button>
-                    <button class="btn-reiniciar" onclick="verificarClaveDocente(true)">Reiniciar Tiempo (50 min)</button>
-                </div>
-                <p id="error-clave" style="color: #fde047; font-size: 0.82rem; margin-top: 8px; display: none;">Clave incorrecta</p>
-            </div>
-        </div>
-        <button class="btn-candado" onclick="mostrarPanelDocente()" title="Acceso docente">🔒</button>
-    </div>
-
-    <script>
-        // --- CONFIGURACIÓN ---
-        // Asegúrate de configurar el formulario en Microsoft Forms como "Cualquier persona puede responder"
-      
-        //EXAMEN CULTURA DIGITAL 1 2DO PARCIAL
-        const URL_MICROSOFT_FORM = "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3RjZjTR5W0Sor4egqONTUBmym1K3gotKn0ObxQAxw7ZUQjgyWkhTTVVXOUtISFFWSTBPV0lTUjJWVS4u&embed=true";
-        
-        //EXAMEN DE PENSAMIENTO VARIACIAONAL 2DO PARCIAL 
-        //const URL_MICROSOFT_FORM = "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3RjZjTR5W0Sor4egqONTUBmym1K3gotKn0ObxQAxw7ZUMU9FRFdSWFNRSFE0Q1A5Tk1NSTJBOUdaWi4u&embed=true";
-        
-        //EXAMEN DE PROB Y ESTAD 1 2DO PARCIAL
-        //const URL_MICROSOFT_FORM = "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3RjZjTR5W0Sor4egqONTUBmym1K3gotKn0ObxQAxw7ZUREpaOFk3NU8xV0szRllBUDJCMjZYOEtMUy4u&embed=true";
-        
-        //EXMAEN DE CONTROL INDUSTRIAL 5C
-        //const URL_MICROSOFT_FORM = "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3RjZjTR5W0Sor4egqONTUBmym1K3gotKn0ObxQAxw7ZUMTFJNUxMWkcyT0hJTFhaMlM1WUhMUTdTNi4u&embed=true";
-
-        //EXAMEN DE ANALISIS DE FENOMENOS FISICOS I
-        //const URL_MICROSOFT_FORM = "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3RjZjTR5W0Sor4egqONTUBmym1K3gotKn0ObxQAxw7ZUMlFVRTg0M09ZSERNQkhLMU5ZSzI5RUMxWC4u&embed=true";
-        //const URL_MICROSOFT_FORM = "";
-              
-
-        
-        const MINUTOS_LIMITE = 50;
-        
-        
-        
-        //const HASH_CLAVE_DOCENTE = "UFJPRkUyMDI2"; // Base64 de "PROFE2026"
-       //const HASH_CLAVE_DOCENTE = "RE9DRU5URTIwMjY="; // Base64 de "DOCENTE2026"
-        //const HASH_CLAVE_DOCENTE = "TUFFU1RSTzIwMjY="; //Base64 de "MAESTRO2026"
-        //const HASH_CLAVE_DOCENTE = "Q0xBU0UyMDI2"; // Base64 de "CLASE2026"
-        //const HASH_CLAVE_DOCENTE = "Q1VSU08yMDI2"; // Base64 de "CURSO2026"
-        //const HASH_CLAVE_DOCENTE = "UFJPRkVTT1IyMDI2"; // Base64 de "PROFESOR2026"
-        //const HASH_CLAVE_DOCENTE = "RE9DRU5DSUEyMDI2"; // Base64 de "DOCENCIA2026"
-        //const HASH_CLAVE_DOCENTE = "QUNBREVNSUEyMDI2"; // Base64 de "ACADEMIA2026"
-        //const HASH_CLAVE_DOCENTE = "Q09MRUdJTzIwMjY="; // Base64 de "COLEGIO2026"
-        //const HASH_CLAVE_DOCENTE = "SU5TVElUVVRPMjAyNg=="; // Base64 de "INSTITUTO2026"
-        //const HASH_CLAVE_DOCENTE = "RVhBTUVOMjAyNg=="; // Base64 de "EXAMEN2026"
-        //const HASH_CLAVE_DOCENTE = "VFVUT1IyMDI2"; // Base64 de "TUTOR2026"
-        const HASH_CLAVE_DOCENTE = "QUNDRVNPMjAyNg=="; // Base64 de "ACCESO2026"
-        
-
-        
-        const ID_EXAMEN = "ms_examen_sin_login_v1";
-
-        const CLAVE_BLOQUEO = ID_EXAMEN + "_bloqueado";
-        const CLAVE_FIN = ID_EXAMEN + "_tiempo_fin";
-        const CLAVE_EN_CURSO = ID_EXAMEN + "_en_curso";
-
-        let vigilanciaActiva = false;
-        let intervaloReloj = null;
-
-        // Bloquear apertura de nuevas ventanas o pestañas por script
-        window.open = function() {
-            return null;
-        };
-
-        // Evitar que enlaces con target="_blank" abran otra pestaña o ventana
-        document.addEventListener("click", (e) => {
-            const enlace = e.target.closest("a[target='_blank']");
-            if (enlace) {
-                enlace.setAttribute("target", "_self");
+          <!-- Zona Dropzone -->
+          <div 
+            class="dropzone rounded-lg border-2 ${isQuestionLocked ? 'border-solid border-slate-300 bg-slate-100 cursor-not-allowed' : (assignedObj ? 'border-dashed border-blue-400 bg-blue-50/70 cursor-pointer' : 'border-dashed border-gray-300 bg-gray-50 cursor-pointer')} p-2.5 flex items-center justify-between gap-2"
+            data-question-id="${item.id}"
+            data-locked="${isQuestionLocked ? 'true' : 'false'}"
+            ondragover="handleDragOver(event)"
+            ondragleave="handleDragLeave(event)"
+            ondrop="handleDrop(event, ${item.id})"
+            onclick="handleDropzoneClick(${item.id})"
+          >
+            ${
+              assignedObj
+                ? `<span class="text-xs sm:text-sm font-semibold ${isQuestionLocked ? 'text-slate-800' : 'text-blue-950'} leading-snug">${assignedObj.answer}</span>
+                   ${!isQuestionLocked ? `<button type="button" onclick="removeAnswer(event, ${item.id})" class="shrink-0 w-7 h-7 rounded-full bg-rose-100 text-rose-700 hover:bg-rose-200 font-bold text-xs flex items-center justify-center" title="Quitar respuesta">✕</button>` : `<span class="shrink-0 text-xs text-slate-500" title="Respuesta bloqueada">🔒</span>`}`
+                : `<span class="text-xs text-gray-400 italic pointer-events-none">Arrastra o toca aquí para colocar la respuesta...</span>`
             }
-        }, true);
+          </div>
+        `;
 
-        function mostrarPantallaBloqueo(motivo) {
-            vigilanciaActiva = false;
-            clearInterval(intervaloReloj);
-            document.getElementById("formulario").src = "about:blank";
-            document.getElementById("vista-inicio").style.display = "none";
-            document.getElementById("vista-examen").style.display = "none";
-            document.getElementById("vista-bloqueada").style.display = "flex";
+        container.appendChild(qDiv);
+      });
+    }
 
-            const titulo = document.getElementById("titulo-bloqueo");
-            const mensaje = document.getElementById("mensaje-bloqueo");
+    /**
+     * Renderiza el banco de respuestas disponibles (Columna B)
+     */
+    function renderAnswersBank() {
+      const bank = document.getElementById('answers-bank');
+      bank.innerHTML = '';
 
-            if (motivo === "tiempo") {
-                titulo.textContent = "⌛ Tiempo Agotado";
-                mensaje.textContent = "Se cumplieron los 50 minutos límite de la evaluación.";
-            } else {
-                titulo.textContent = "🚫 Examen Bloqueado";
-                mensaje.textContent = "Se detectó un cambio de pestaña, minimización, cambio de aplicación o salida de la ventana.";
-            }
+      const usedIds = new Set(Object.values(userAnswers));
+      const available = shuffledAnswers.filter(ans => !usedIds.has(ans.id));
+
+      document.getElementById('remaining-badge').textContent = `${available.length} libres`;
+
+      if (available.length === 0) {
+        bank.innerHTML = `
+          <div class="text-center py-8 px-4 text-emerald-800 text-xs sm:text-sm bg-emerald-50 rounded-lg border border-emerald-200">
+            Has relacionado las 20 preguntas. Presiona <strong>"Terminar"</strong> en la barra superior cuando estés listo para finalizar y ver tu puntaje.
+          </div>
+        `;
+        return;
+      }
+
+      available.forEach(ans => {
+        const isSelected = selectedAnswerId === ans.id;
+        const card = document.createElement('div');
+        card.className = `draggable-card p-3 rounded-lg border border-gray-200 bg-white hover:border-blue-400 hover:shadow-sm cursor-grab active:cursor-grabbing text-xs sm:text-sm text-gray-700 font-medium leading-snug ${isSelected ? 'selected-mobile' : ''}`;
+        card.draggable = !isEvaluated;
+        card.dataset.answerId = ans.id;
+        card.textContent = ans.text;
+
+        // Eventos Desktop Drag & Drop
+        card.addEventListener('dragstart', (e) => handleDragStart(e, ans.id));
+        card.addEventListener('dragend', handleDragEnd);
+
+        // Evento Click / Tap para selección rápida móvil
+        card.addEventListener('click', () => handleAnswerTap(ans.id));
+
+        // Eventos Touch para arrastrar fluido en Android
+        card.addEventListener('touchstart', (e) => handleTouchStart(e, ans), { passive: true });
+        card.addEventListener('touchmove', handleTouchMove, { passive: false });
+        card.addEventListener('touchend', handleTouchEnd);
+
+        bank.appendChild(card);
+      });
+    }
+
+    /* ==========================================================
+       LÓGICA DE ARRASTRE EN PC (HTML5 DRAG AND DROP)
+       ========================================================== */
+    window.handleDragStart = function(e, answerId) {
+      if (isEvaluated || isLocked) return;
+      e.dataTransfer.setData('text/plain', answerId);
+      e.currentTarget.classList.add('dragging');
+      selectedAnswerId = null;
+    };
+
+    window.handleDragEnd = function(e) {
+      e.currentTarget.classList.remove('dragging');
+      document.querySelectorAll('.dropzone').forEach(dz => dz.classList.remove('drag-over'));
+    };
+
+    window.handleDragOver = function(e) {
+      e.preventDefault();
+      if (isEvaluated || isLocked) return;
+      if (e.currentTarget.dataset.locked === 'true') return;
+      e.currentTarget.classList.add('drag-over');
+    };
+
+    window.handleDragLeave = function(e) {
+      e.currentTarget.classList.remove('drag-over');
+    };
+
+    window.handleDrop = function(e, questionId) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      if (isEvaluated || isLocked) return;
+
+      const answerId = parseInt(e.dataTransfer.getData('text/plain'), 10);
+      if (!isNaN(answerId)) {
+        assignAnswer(questionId, answerId);
+      }
+    };
+
+    /* ==========================================================
+       LÓGICA TÁCTIL Y TOQUE RÁPIDO PARA CELULARES ANDROID
+       ========================================================== */
+    function handleAnswerTap(answerId) {
+      if (isEvaluated || isLocked || isDraggingTouch) return;
+      if (selectedAnswerId === answerId) {
+        selectedAnswerId = null;
+      } else {
+        selectedAnswerId = answerId;
+        showToast("Respuesta seleccionada. Ahora toca el recuadro de su pregunta.");
+      }
+      renderAnswersBank();
+    }
+
+    window.handleDropzoneClick = function(questionId) {
+      if (isEvaluated || isLocked) return;
+      if (selectedAnswerId !== null) {
+        assignAnswer(questionId, selectedAnswerId);
+        selectedAnswerId = null;
+      }
+    };
+
+    function handleTouchStart(e, ansObj) {
+      if (isEvaluated || isLocked || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      touchStartX = touch.clientX;
+      touchStartY = touch.clientY;
+      touchDragId = ansObj.id;
+      isDraggingTouch = false;
+    }
+
+    function handleTouchMove(e) {
+      if (touchDragId === null || isEvaluated || isLocked) return;
+      const touch = e.touches[0];
+      const dx = Math.abs(touch.clientX - touchStartX);
+      const dy = Math.abs(touch.clientY - touchStartY);
+
+      if (!isDraggingTouch && (dx > 12 || dy > 18)) {
+        if (dx >= dy * 0.8) {
+          isDraggingTouch = true;
+          createTouchGhost(touchDragId, touch.clientX, touch.clientY);
+        } else {
+          touchDragId = null;
+          return;
+        }
+      }
+
+      if (isDraggingTouch && touchGhost) {
+        e.preventDefault();
+        touchGhost.style.left = `${touch.clientX}px`;
+        touchGhost.style.top = `${touch.clientY}px`;
+
+        const viewportH = window.innerHeight;
+        if (touch.clientY < 80) {
+          window.scrollBy(0, -10);
+        } else if (touch.clientY > viewportH - 80) {
+          window.scrollBy(0, 10);
         }
 
-        function mostrarPanelDocente() {
-            const panel = document.getElementById("panel-docente");
-            panel.style.display = panel.style.display === "block" ? "none" : "block";
-            if (panel.style.display === "block") {
-                document.getElementById("input-clave").focus();
-            }
+        document.querySelectorAll('.dropzone').forEach(dz => dz.classList.remove('drag-over'));
+        const elemBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+        const dropzone = elemBelow ? elemBelow.closest('.dropzone') : null;
+        if (dropzone && dropzone.dataset.locked !== 'true') {
+          dropzone.classList.add('drag-over');
         }
+      }
+    }
 
-        function verificarClaveDocente(reiniciarTiempo) {
-            const ingresada = document.getElementById("input-clave").value.trim();
-            const errorEl = document.getElementById("error-clave");
+    function handleTouchEnd(e) {
+      if (isDraggingTouch && touchGhost) {
+        const touch = e.changedTouches[0];
+        touchGhost.remove();
+        touchGhost = null;
 
-            if (btoa(ingresada) === HASH_CLAVE_DOCENTE) {
-                errorEl.style.display = "none";
-                document.getElementById("input-clave").value = "";
-                document.getElementById("panel-docente").style.display = "none";
-                document.getElementById("vista-bloqueada").style.display = "none";
+        document.querySelectorAll('.dropzone').forEach(dz => dz.classList.remove('drag-over'));
+        const elemBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+        const dropzone = elemBelow ? elemBelow.closest('.dropzone') : null;
 
-                localStorage.removeItem(CLAVE_BLOQUEO);
-
-                const tiempoGuardado = parseInt(localStorage.getItem(CLAVE_FIN) || "0", 10);
-                if (reiniciarTiempo || !tiempoGuardado || tiempoGuardado <= Date.now()) {
-                    localStorage.removeItem(CLAVE_FIN);
-                }
-
-                iniciarExamen();
-            } else {
-                errorEl.style.display = "block";
-            }
+        if (dropzone && touchDragId !== null) {
+          const qId = parseInt(dropzone.dataset.questionId, 10);
+          assignAnswer(qId, touchDragId);
         }
+      }
 
-        function bloquearExamen(motivo) {
-            localStorage.removeItem(CLAVE_EN_CURSO);
-            localStorage.setItem(CLAVE_BLOQUEO, motivo);
-            mostrarPantallaBloqueo(motivo);
+      setTimeout(() => {
+        isDraggingTouch = false;
+        touchDragId = null;
+      }, 50);
+    }
+
+    function createTouchGhost(answerId, x, y) {
+      const ansObj = examData.find(a => a.id === answerId);
+      if (!ansObj) return;
+      touchGhost = document.createElement('div');
+      touchGhost.id = 'touch-ghost';
+      touchGhost.className = 'bg-blue-600 text-white text-xs font-semibold p-3 rounded-xl border-2 border-white';
+      touchGhost.textContent = ansObj.answer;
+      touchGhost.style.left = `${x}px`;
+      touchGhost.style.top = `${y}px`;
+      document.body.appendChild(touchGhost);
+    }
+
+    /* ==========================================================
+       ASIGNACIÓN, EVALUACIÓN Y UTILIDADES
+       ========================================================== */
+    function assignAnswer(questionId, answerId) {
+      if (isEvaluated || isLocked) return;
+      const currentMoves = questionMoves[questionId] || 0;
+
+      if (currentMoves >= 3) {
+        showToast(`La pregunta ${questionId} ya alcanzó el límite de 3 movimientos y quedó fija.`);
+        return;
+      }
+
+      // Evitar contar movimiento si se coloca exactamente la misma respuesta ya asignada
+      if (userAnswers[questionId] === answerId) return;
+
+      userAnswers[questionId] = answerId;
+      questionMoves[questionId] = currentMoves + 1;
+      totalMovesCount++;
+
+      if (questionMoves[questionId] === 3) {
+        showToast(`Movimiento 3 de 3 en la pregunta ${questionId}. La respuesta ha quedado fija.`);
+      }
+
+      renderQuestions();
+      renderAnswersBank();
+      updateProgress();
+
+      // Cuando termine de relacionar las 20 preguntas, preguntar si ya desea terminar
+      if (Object.keys(userAnswers).length === 20) {
+        setTimeout(() => {
+          if (!isEvaluated && !isLocked && Object.keys(userAnswers).length === 20) {
+            openConfirmModal();
+          }
+        }, 250);
+      }
+    }
+
+    window.removeAnswer = function(e, questionId) {
+      e.stopPropagation();
+      if (isEvaluated || isLocked) return;
+
+      const currentMoves = questionMoves[questionId] || 0;
+      if (currentMoves >= 3) {
+        showToast(`La pregunta ${questionId} está bloqueada (3 movimientos realizados).`);
+        return;
+      }
+
+      delete userAnswers[questionId];
+      renderQuestions();
+      renderAnswersBank();
+      updateProgress();
+    };
+
+    function updateProgress() {
+      const answered = Object.keys(userAnswers).length;
+      const missing = 20 - answered;
+      document.getElementById('missing-count').textContent = missing;
+    }
+
+    window.requestFinishConfirmation = function() {
+      if (isEvaluated || isLocked) return;
+      const answeredCount = Object.keys(userAnswers).length;
+      const missing = 20 - answeredCount;
+
+      if (missing > 0) {
+        showToast(`Aún te faltan ${missing} pregunta${missing === 1 ? '' : 's'} por relacionar.`);
+        return;
+      }
+      openConfirmModal();
+    };
+
+    function openConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    window.closeConfirmModal = function() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.confirmAndEvaluate = function() {
+      closeConfirmModal();
+      window.evaluateExam(false);
+    };
+
+    window.evaluateExam = async function(forceByTimeout = false) {
+      if (isEvaluated) return;
+      const answeredCount = Object.keys(userAnswers).length;
+
+      if (!forceByTimeout && answeredCount < 20) {
+        showToast(`Aún te faltan ${20 - answeredCount} preguntas por relacionar.`);
+        return;
+      }
+
+      isEvaluated = true;
+      vigilanciaActiva = false;
+      clearInterval(timerInterval);
+      selectedAnswerId = null;
+
+      const finishTimestamp = Date.now();
+      const startTimestamp = examStartTimestamp || finishTimestamp;
+      const elapsedMs = finishTimestamp - startTimestamp;
+
+      let correct = 0;
+      examData.forEach(item => {
+        if (userAnswers[item.id] === item.id) {
+          correct++;
         }
+      });
 
-        function iniciarTemporizador() {
-            clearInterval(intervaloReloj);
-            let tiempoFin = parseInt(localStorage.getItem(CLAVE_FIN) || "0", 10);
+      // Cada pregunta correcta vale 0.5 puntos (20 * 0.5 = 10.0 puntos máximos)
+      const totalPoints = (correct * 0.5).toFixed(1);
 
-            if (!tiempoFin) {
-                tiempoFin = Date.now() + (MINUTOS_LIMITE * 60 * 1000);
-                localStorage.setItem(CLAVE_FIN, String(tiempoFin));
-            }
-
-            const relojEl = document.getElementById("temporizador");
-
-            function actualizarReloj() {
-                const restanteMs = tiempoFin - Date.now();
-
-                if (restanteMs <= 0) {
-                    relojEl.textContent = "⏱️ 00:00";
-                    bloquearExamen("tiempo");
-                    return;
-                }
-
-                const totalSegundos = Math.floor(restanteMs / 1000);
-                const minutos = Math.floor(totalSegundos / 60);
-                const segundos = totalSegundos % 60;
-
-                relojEl.textContent = `⏱️ ${String(minutos).padStart(2, "0")}:${String(segundos).padStart(2, "0")}`;
-
-                if (minutos < 5) {
-                    relojEl.classList.add("reloj-alerta");
-                } else {
-                    relojEl.classList.remove("reloj-alerta");
-                }
-            }
-
-            actualizarReloj();
-            intervaloReloj = setInterval(actualizarReloj, 1000);
+      // Registrar examen completado en la sesión del alumno
+      if (db && currentUser && activeMatricula) {
+        try {
+          const sessionRef = doc(db, 'artifacts', appId, 'public', 'data', 'exam_sessions', activeMatricula);
+          await updateDoc(sessionRef, {
+            completed: true,
+            grade: totalPoints,
+            correctCount: correct,
+            totalMoves: totalMovesCount,
+            finishedAt: finishTimestamp
+          });
+        } catch (err) {
+          console.error("Error guardando resultado final:", err);
         }
+      }
 
-        function iniciarExamen() {
-            const elem = document.documentElement;
-            if (elem.requestFullscreen) {
-                elem.requestFullscreen().catch(() => {});
-            } else if (elem.webkitRequestFullscreen) {
-                elem.webkitRequestFullscreen();
-            }
+      renderQuestions();
+      renderAnswersBank();
 
-            localStorage.setItem(CLAVE_EN_CURSO, "true");
-            document.getElementById("vista-inicio").style.display = "none";
-            document.getElementById("vista-bloqueada").style.display = "none";
-            document.getElementById("vista-examen").style.display = "flex";
-            document.getElementById("formulario").src = URL_MICROSOFT_FORM;
+      // Llenar el informe oficial para captura de pantalla
+      document.getElementById('rep-matricula').textContent = activeMatricula || 'SIN MATRÍCULA';
+      document.getElementById('rep-start-time').textContent = formatDateTime(startTimestamp);
+      document.getElementById('rep-end-time').textContent = formatDateTime(finishTimestamp);
+      document.getElementById('rep-duration').textContent = formatElapsedDuration(elapsedMs);
+      document.getElementById('rep-total-moves').textContent = `${totalMovesCount} movimientos`;
+      document.getElementById('rep-total-points').textContent = totalPoints;
 
-            iniciarTemporizador();
+      const modal = document.getElementById('result-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
 
-            setTimeout(() => {
-                vigilanciaActiva = true;
-            }, 2500);
-        }
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast-msg');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2800);
+    }
 
-        // Al cargar o recargar la página: permite recargar conservando el tiempo si estaba en curso
-        window.addEventListener("DOMContentLoaded", () => {
-            const bloqueo = localStorage.getItem(CLAVE_BLOQUEO);
-            const tiempoFin = parseInt(localStorage.getItem(CLAVE_FIN) || "0", 10);
-            const enCurso = localStorage.getItem(CLAVE_EN_CURSO) === "true";
-
-            if (bloqueo) {
-                mostrarPantallaBloqueo(bloqueo);
-                return;
-            }
-
-            if (tiempoFin > 0 && Date.now() >= tiempoFin) {
-                bloquearExamen("tiempo");
-                return;
-            }
-
-            if (enCurso) {
-                iniciarExamen();
-            }
-        });
-
-        // Cambio de pestaña, minimizar o cambiar a otra aplicación (PC y celular)
-        document.addEventListener("visibilitychange", () => {
-            if (document.hidden && vigilanciaActiva) {
-                bloquearExamen("infraccion");
-            }
-        });
-
-        // Cambio de ventana/aplicación o descarga de página
-        window.addEventListener("blur", () => {
-            if (vigilanciaActiva && document.activeElement !== document.getElementById("formulario")) {
-                bloquearExamen("infraccion");
-            }
-        });
-
-        window.addEventListener("pagehide", () => {
-            if (vigilanciaActiva) {
-                bloquearExamen("infraccion");
-            }
-        });
-
-        // Bloquear atajos de inspección/guardado conservando teclado normal y recarga
-        document.addEventListener("keydown", (e) => {
-            if (
-                e.key === "F12" ||
-                (e.ctrlKey && e.shiftKey && ["I", "i", "J", "j", "C", "c"].includes(e.key)) ||
-                (e.ctrlKey && ["u", "U", "s", "S"].includes(e.key))
-            ) {
-                e.preventDefault();
-            }
-        });
-    </script>
+    // Autenticar sesión silenciosa al cargar la página
+    window.onload = () => {
+      ensureAuth();
+    };
+  </script>
 </body>
 </html>
